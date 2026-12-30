@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Party Invitation - 마법소녀의 초대장</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+        /* 전체 배경: 고딕 보라색 밤하늘 (모바일 잘림 방지: min-height 100dvh & 세로 스크롤 허용) */
+        html, body {
+            background: radial-gradient(circle at 50% 20%, #3b1e54 0%, #1a0b2e 65%, #0d051a 100%);
+            color: #fff;
+            overflow-x: hidden;
+            overflow-y: auto;
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body {
+            padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        /* 모바일 비율(최대 430px) 중앙 카드 컨테이너 - 화면 잘림 방지 유동 높이 */
+        .invitation-card {
+            max-width: 430px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: min(560px, calc(100dvh - 48px));
+            height: auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: clamp(22px, 6vw, 30px);
+            box-shadow: 
+                0 24px 64px rgba(0, 0, 0, 0.7),
+                0 0 40px rgba(216, 180, 254, 0.28),
+                inset 0 0 28px rgba(255, 255, 255, 0.14);
+            border: 1.5px solid rgba(243, 216, 255, 0.4);
+            background: linear-gradient(165deg, #2e154c 0%, #19092f 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes auroraDrift {
+            0% { transform: scale(1) translateY(0px); opacity: 0.7; }
+            50% { transform: scale(1.06) translateY(-12px); opacity: 1; }
+            100% { transform: scale(1.02) translateY(8px); opacity: 0.8; }
+        }
+
+        /* 모바일 비율(최대 430px) 중앙 카드 컨테이너 */
+        .invitation-card {
+            aspect-ratio: 4 / 5;
+            max-width: 430px;
+            width: 100%;
+            min-height: 540px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+            box-shadow: 
+                0 24px 64px rgba(0, 0, 0, 0.7),
+                0 0 40px rgba(216, 180, 254, 0.28),
+                inset 0 0 28px rgba(255, 255, 255, 0.14);
+            border: 1.5px solid rgba(243, 216, 255, 0.4);
+            background: linear-gradient(165deg, #2e154c 0%, #19092f 100%);
+        }
+
+        /* 1단계 크리스탈 하트 애니메이션 */
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .crystal-heart {
+            transition: transform 0.9s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.8s ease;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
+        }
+        .heart-float-1 { animation: floatHeart 3.4s ease-in-out infinite; }
+        .heart-float-2 { animation: floatHeart 3.9s ease-in-out infinite 0.3s; }
+        .heart-float-3 { animation: floatHeart 3.2s ease-in-out infinite 0.6s; }
+        .heart-float-4 { animation: floatHeart 3.7s ease-in-out infinite 0.9s; }
+        .heart-float-5 { animation: floatHeart 3.5s ease-in-out infinite 1.2s; }
+        .heart-float-6 { animation: floatHeart 4.0s ease-in-out infinite 1.5s; }
+
+        .hearts-converge .crystal-heart {
+            animation: none !important;
+            transform: translateY(60px) scale(0.15) rotate(360deg) !important;
+            opacity: 0;
+        }
+
+        /* 마법주문진 회전 */
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        .magic-ring-outer { animation: spinSlow 24s linear infinite; transform-origin: center; }
+        .magic-ring-inner { animation: spinReverse 16s linear infinite; transform-origin: center; }
+        .magic-circle-wrapper { transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1), filter 0.6s ease; }
+        .circle-active .magic-circle-wrapper {
+            transform: scale(1.45) rotate(180deg);
+            filter: drop-shadow(0 0 38px #f9a8d4) brightness(1.9);
+        }
+
+        /* 2단계 초화려한 마법 요술봉 애니메이션 */
+        @keyframes wandFloatTilt {
+            0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
+            25% { transform: translateY(-9px) rotate(3deg) scale(1.03); }
+            50% { transform: translateY(-4px) rotate(7deg) scale(1.01); }
+            75% { transform: translateY(-11px) rotate(-2deg) scale(1.04); }
+        }
+        .wand-animated {
+            animation: wandFloatTilt 4.2s ease-in-out infinite;
+            transform-origin: 50% 65%;
+        }
+
+        @keyframes coreGlowPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px #f472b6) drop-shadow(0 0 22px #fef08a); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 24px #ff69b4) drop-shadow(0 0 42px #ffffff); transform: scale(1.12); }
+        }
+        .wand-core-pulse {
+            animation: coreGlowPulse 1.4s ease-in-out infinite;
+            transform-origin: 120px 88px;
+        }
+
+        @keyframes wandRingExpand {
+            0% { transform: scale(0.35); opacity: 0.95; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .wand-magic-ring-1 {
+            animation: wandRingExpand 1.8s ease-out infinite;
+            transform-origin: 120px 88px;
+        }
+        .wand-magic-ring-2 {
+            animation: wandRingExpand 1.8s ease-out infinite 0.9s;
+            transform-origin: 120px 88px;
+        }
+
+        /* 안내 문구 깜빡임 */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.6; text-shadow: 0 0 8px rgba(244, 114, 182, 0.45); }
+            50% { opacity: 1; text-shadow: 0 0 18px rgba(249, 168, 212, 0.95), 0 0 28px rgba(192, 132, 252, 0.85); }
+        }
+        .animate-pulse-glow { animation: pulseGlow 2.3s ease-in-out infinite; }
+
+        /* 변신 섬광 오버레이 */
+        #flash-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            background: radial-gradient(circle at center, #ffffff 0%, #fbcfe8 32%, #d8b4fe 68%, rgba(168, 85, 247, 0.92) 100%);
+        }
+        .flash-bang { animation: transformFlash 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes transformFlash {
+            0% { opacity: 0; transform: scale(0.6); }
+            26% { opacity: 0.98; transform: scale(1.05); }
+            55% { opacity: 0.85; transform: scale(1.0); }
+            100% { opacity: 0; transform: scale(1.15); }
+        }
+
+        /* 화면 전환 효과 */
+        .stage-dissolve-out { animation: dissolveSparkle 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        @keyframes dissolveSparkle {
+            0% { opacity: 1; transform: scale(1); filter: blur(0px) brightness(1); }
+            45% { opacity: 0.9; transform: scale(1.05); filter: blur(1px) brightness(1.45); }
+            100% { opacity: 0; transform: scale(1.18); filter: blur(12px) brightness(2.1); }
+        }
+
+        .stage-appear { animation: appearGlow 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes appearGlow {
+            0% { opacity: 0; transform: scale(0.92) translateY(14px); filter: blur(6px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+        }
+
+        /* 파티클 캔버스 */
+        #particle-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* 보석 프로그레스 바 */
+        .progress-shimmer {
+            background: linear-gradient(90deg, #f472b6, #e879f9, #fef08a, #7dd3fc, #a78bfa, #f472b6);
+            background-size: 250% 100%;
+            animation: shimmerBar 1.6s linear infinite;
+            box-shadow: 0 0 12px rgba(249, 168, 212, 0.85);
+        }
+        @keyframes shimmerBar {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 250% 50%; }
+        }
+
+        /* 리본 헤더 & RSVP 버튼 */
+        .ribbon-banner {
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.92), rgba(233, 213, 255, 0.96), rgba(244, 114, 182, 0.92));
+            box-shadow: 0 4px 18px rgba(216, 180, 254, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+            border: 1.5px solid rgba(254, 240, 138, 0.8);
+        }
+
+        .btn-magic-accept {
+            background: linear-gradient(135deg, #ec4899 0%, #c084fc 50%, #f472b6 100%);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+            transition: all 0.25s ease;
+        }
+        .btn-magic-accept:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 8px 26px rgba(236, 72, 153, 0.7); }
+        .btn-magic-accept:active { transform: translateY(1px) scale(0.98); }
+
+        .btn-magic-decline {
+            background: linear-gradient(135deg, rgba(71, 41, 107, 0.88) 0%, rgba(45, 22, 74, 0.94) 100%);
+            border: 1px solid rgba(216, 180, 254, 0.45);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: all 0.25s ease;
+        }
+        .btn-magic-decline:hover { background: linear-gradient(135deg, rgba(91, 51, 137, 0.92) 0%, rgba(55, 28, 90, 0.96) 100%); }
+    </style>
+</head>
+<body class="font-sans-kr relative select-none">
+
+    <!-- 오로라 & 전체 파티클 캔버스 -->
+    <div class="aurora-bg"></div>
+    <canvas id="particle-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <!-- 메인 초대장 카드 컨테이너 -->
+    <main class="invitation-card z-10 flex flex-col" id="main-card">
+
+        <!-- =========================================================
+             1단계: 인트로 (레이스 커튼 + 크리스탈 하트 6개 3x2 그리드 + 마법주문진)
+             ========================================================= -->
+        <section id="stage-intro" class="relative w-full flex-1 flex flex-col items-center justify-between py-6 sm:py-8 px-4 gap-4 cursor-pointer" onclick="triggerTransformation()">
+            <!-- 상단 레이스 커튼 데코 SVG -->
+            <svg class="absolute top-0 left-0 w-full h-24 pointer-events-none opacity-85" viewBox="0 0 430 100" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="introCurtain" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.75"/>
+                        <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <path d="M0,0 L430,0 L430,28 Q370,70 300,35 Q215,85 130,35 Q60,70 0,28 Z" fill="url(#introCurtain)"/>
+                <path d="M0,28 Q60,70 130,35 Q215,85 300,35 Q370,70 430,28" fill="none" stroke="#f5d0fe" stroke-width="1.5" stroke-dasharray="4 3"/>
+            </svg>
+
+            <!-- 상단 타이틀 -->
+            <div class="text-center z-10 mt-1">
+                <p class="font-cinzel text-[11px] tracking-[0.28em] text-yellow-200/95 drop-shadow">Secret Magical Night</p>
+                <h1 class="font-cinzel font-bold bg-gradient-to-r from-pink-200 via-white to-purple-200 bg-clip-text text-transparent mt-1 drop-shadow" style="font-size: clamp(1.35rem, 6vw, 1.875rem);">
+                    Party Invitation
+                </h1>
+            </div>
+
+            <!-- 6개의 입체 크리스탈 하트 (3x2 반응형 그리드) -->
+            <div id="hearts-container" class="relative w-full max-w-[300px] grid grid-cols-3 gap-x-3 gap-y-4 place-items-center py-2 z-10">
+                <!-- 하트 1: 핑크 -->
+                <div class="crystal-heart heart-float-1 flex items-center justify-center">
+                    <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64">
+                        <defs>
+                            <linearGradient id="h-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffd1dc"/>
+                                <stop offset="45%" stop-color="#ff69b4"/>
+                                <stop offset="100%" stop-color="#c2185b"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 7 23 7 C28 7 31 10 32 13 C33 10 36 7 41 7 C49 7 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#h-pink)" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M32 13 L21 22 L32 48 L43 22 Z" fill="rgba(255,255,255,0.28)"/>
+                        <circle cx="20" cy="18" r="3" fill="#fff" opacity="0.88"/>
+                    </svg>
+                </div>
+                <!-- 하트 2: 라벤더 퍼플 -->
+                <div class="crystal-heart heart-float-2 flex items-center justify-center">
+                    <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64">
+                        <defs>
+                            <linearGradient id="h-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f3e8ff"/>
+                                <stop offset="50%" stop-color="#c084fc"/>
+                                <stop offset="100%" stop-color="#6b21a8"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 7 23 7 C28 7 31 10 32 13 C33 10 36 7 41 7 C49 7 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#h-purple)" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M32 13 L21 22 L32 48 L43 22 Z" fill="rgba(255,255,255,0.3)"/>
+                        <circle cx="20" cy="18" r="3" fill="#fff" opacity="0.88"/>
+                    </svg>
+                </div>
+                <!-- 하트 3: 스카이 블루 -->
+                <div class="crystal-heart heart-float-3 flex items-center justify-center">
+                    <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64">
+                        <defs>
+                            <linearGradient id="h-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e0f2fe"/>
+                                <stop offset="48%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#0369a1"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 7 23 7 C28 7 31 10 32 13 C33 10 36 7 41 7 C49 7 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#h-blue)" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M32 13 L21 22 L32 48 L43 22 Z" fill="rgba(255,255,255,0.32)"/>
+                        <circle cx="20" cy="18" r="3" fill="#fff" opacity="0.92"/>
+                    </svg>
+                </div>
+                <!-- 하트 4: 샴페인 옐로우 -->
+                <div class="crystal-heart heart-float-4 flex items-center justify-center">
+                    <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64">
+                        <defs>
+                            <linearGradient id="h-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fef9c3"/>
+                                <stop offset="50%" stop-color="#fde047"/>
+                                <stop offset="100%" stop-color="#ca8a04"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 7 23 7 C28 7 31 10 32 13 C33 10 36 7 41 7 C49 7 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#h-yellow)" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M32 13 L21 22 L32 48 L43 22 Z" fill="rgba(255,255,255,0.35)"/>
+                        <circle cx="20" cy="18" r="3" fill="#fff" opacity="0.92"/>
+                    </svg>
+                </div>
+                <!-- 하트 5: 민트 -->
+                <div class="crystal-heart heart-float-5 flex items-center justify-center">
+                    <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64">
+                        <defs>
+                            <linearGradient id="h-mint" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#d1fae5"/>
+                                <stop offset="50%" stop-color="#34d399"/>
+                                <stop offset="100%" stop-color="#047857"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 7 23 7 C28 7 31 10 32 13 C33 10 36 7 41 7 C49 7 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#h-mint)" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M32 13 L21 22 L32 48 L43 22 Z" fill="rgba(255,255,255,0.3)"/>
+                        <circle cx="20" cy="18" r="3" fill="#fff" opacity="0.88"/>
+                    </svg>
+                </div>
+                <!-- 하트 6: 로즈골드 -->
+                <div class="crystal-heart heart-float-6 flex items-center justify-center">
+                    <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64">
+                        <defs>
+                            <linearGradient id="h-rose" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffe4e6"/>
+                                <stop offset="48%" stop-color="#fda4af"/>
+                                <stop offset="100%" stop-color="#be123c"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M32 56 C32 56 8 40 8 22 C8 13 15 7 23 7 C28 7 31 10 32 13 C33 10 36 7 41 7 C49 7 56 13 56 22 C56 40 32 56 32 56 Z" fill="url(#h-rose)" stroke="#fff" stroke-width="1.5"/>
+                        <path d="M32 13 L21 22 L32 48 L43 22 Z" fill="rgba(255,255,255,0.32)"/>
+                        <circle cx="20" cy="18" r="3" fill="#fff" opacity="0.92"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 하단 정교한 마법주문진 -->
+            <div class="magic-circle-wrapper relative flex items-center justify-center my-1 z-10">
+                <svg class="drop-shadow-[0_0_20px_rgba(216,180,254,0.7)]" style="width: clamp(140px, 42vw, 175px); height: clamp(140px, 42vw, 175px);" viewBox="0 0 220 220">
+                    <g class="magic-ring-outer">
+                        <circle cx="110" cy="110" r="102" fill="none" stroke="#f5d0fe" stroke-width="1.5" stroke-dasharray="6 4"/>
+                        <circle cx="110" cy="110" r="92" fill="none" stroke="#fef08a" stroke-width="1.2"/>
+                        <text font-size="9" fill="#fbcfe8" letter-spacing="5" font-family="serif">
+                            <textPath href="#runePath" startOffset="0%">✦ ✧ ☆ ☾ ♡ ✦ ✧ ☆ ☾ ♡ ✦ ✧ ☆ ☾ ♡</textPath>
+                        </text>
+                        <defs>
+                            <path id="runePath" d="M 110, 110 m -83, 0 a 83,83 0 1,1 166,0 a 83,83 0 1,1 -166,0"/>
+                        </defs>
+                    </g>
+                    <g class="magic-ring-inner">
+                        <polygon points="110,32 178,148 42,148" fill="none" stroke="#e9d5ff" stroke-width="1.5"/>
+                        <polygon points="110,188 42,72 178,72" fill="none" stroke="#fbcfe8" stroke-width="1.5"/>
+                        <circle cx="110" cy="110" r="44" fill="rgba(244,114,182,0.08)" stroke="#fef08a" stroke-width="1.2"/>
+                    </g>
+                    <path d="M114 92 A18 18 0 1 0 114 128 A13 13 0 1 1 114 92 Z" fill="#fef08a" opacity="0.95"/>
+                    <circle cx="116" cy="110" r="3" fill="#fff"/>
+                </svg>
+            </div>
+
+            <!-- 안내 문구 -->
+            <div class="text-center z-10 mb-1">
+                <p class="font-batang text-pink-100 animate-pulse-glow tracking-wide" style="font-size: clamp(0.85rem, 3.6vw, 1rem);">
+                    마법진을 터치해 초대장을 열어보세요 ✨
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             2단계: 자동 전환창 (Happy New Year & 초화려한 마법 요술봉)
+             ========================================================= -->
+        <section id="stage-wand" class="hidden relative w-full flex-1 flex flex-col items-center justify-between py-6 sm:py-7 px-4 cursor-pointer overflow-hidden"
+                 style="background: radial-gradient(circle at 50% 35%, #5b21b6 0%, #2e1065 62%, #130624 100%);"
+                 onclick="goToInvitationStage()">
+
+            <!-- 배경 6명의 하트 보석 & 오로라 데코 -->
+            <div class="absolute inset-0 pointer-events-none opacity-45">
+                <div class="w-48 h-48 rounded-full bg-pink-400/25 blur-3xl absolute -top-10 -left-10"></div>
+                <div class="w-56 h-56 rounded-full bg-purple-400/25 blur-3xl absolute bottom-10 -right-10"></div>
+            </div>
+
+            <!-- 상단: Happy New Year & 6명의 보석 -->
+            <div class="relative z-10 text-center mt-1">
+                <p class="text-[11px] font-cinzel tracking-[0.25em] text-yellow-200/90">✦ 2027 Magical Party ✦</p>
+                <h2 class="font-cinzel text-2xl sm:text-3xl font-black bg-gradient-to-r from-yellow-200 via-pink-100 to-purple-200 bg-clip-text text-transparent drop-shadow-[0_0_16px_rgba(253,224,71,0.75)] mt-0.5">
+                    Happy New Year
+                </h2>
+                <!-- 6명의 마법소녀를 상징하는 미니 크리스탈 도트 -->
+                <div class="flex items-center justify-center gap-2 mt-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-pink-400 shadow-[0_0_8px_#f472b6]"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_8px_#c084fc]"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_8px_#7dd3fc]"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-300 shadow-[0_0_8px_#fde047]"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-300 shadow-[0_0_8px_#fda4af]"></span>
+                </div>
+            </div>
+
+            <!-- 중앙: 초화려한 2000년대 순정 마법소녀풍 요술봉 (SVG) -->
+            <div class="relative z-10 flex items-center justify-center w-full flex-1 my-1">
+                <svg id="magical-wand-svg" style="width: clamp(190px, 56vw, 240px); height: auto; max-height: 300px;" viewBox="0 0 240 300" class="wand-animated drop-shadow-[0_0_24px_rgba(244,114,182,0.55)]">
+                    <defs>
+                        <!-- 황금 그라데이션 -->
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fff8d6"/>
+                            <stop offset="35%" stop-color="#fde047"/>
+                            <stop offset="70%" stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#a16207"/>
+                        </linearGradient>
+                        <!-- 하트 코어 보석 그라데이션 -->
+                        <radialGradient id="heartGemGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="28%" stop-color="#fbcfe8"/>
+                            <stop offset="65%" stop-color="#ec4899"/>
+                            <stop offset="100%" stop-color="#9d174d"/>
+                        </radialGradient>
+                        <!-- 요술봉 대(샤프트) 진주빛 파스텔 -->
+                        <linearGradient id="shaftGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f3e8ff"/>
+                            <stop offset="45%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#f5d0fe"/>
+                        </linearGradient>
+                        <!-- 천사 날개 그라데이션 -->
+                        <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="60%" stop-color="#f3e8ff"/>
+                            <stop offset="100%" stop-color="#d8b4fe"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 요술봉 끝에서 퍼져나가는 마법진 링 -->
+                    <circle class="wand-magic-ring-1" cx="120" cy="88" r="38" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 4"/>
+                    <circle class="wand-magic-ring-2" cx="120" cy="88" r="38" fill="none" stroke="#f9a8d4" stroke-width="2"/>
+
+                    <!-- 요술봉 대 (진주빛 샤프트) -->
+                    <rect x="113" y="130" width="14" height="145" rx="7" fill="url(#shaftGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
+                    <!-- 샤프트 리본 & 보석 링 장식 -->
+                    <ellipse cx="120" cy="148" rx="13" ry="5" fill="url(#goldGrad)"/>
+                    <ellipse cx="120" cy="215" rx="11" ry="4.5" fill="url(#goldGrad)"/>
+                    <circle cx="120" cy="276" r="11" fill="url(#goldGrad)"/>
+                    <circle cx="120" cy="276" r="6" fill="#f472b6" stroke="#fff" stroke-width="1"/>
+
+                    <!-- 좌측/우측 풍성한 황금빛 천사 날개 -->
+                    <path d="M98,92 C60,72 28,44 18,62 C12,72 34,88 52,96 C34,98 22,108 32,118 C44,126 70,118 96,106 Z" fill="url(#wingGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
+                    <path d="M142,92 C180,72 212,44 222,62 C228,72 206,88 188,96 C206,98 218,108 208,118 C196,126 170,118 144,106 Z" fill="url(#wingGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
+
+                    <!-- 날개 위 작은 별 장식 -->
+                    <text x="32" y="64" font-size="14" fill="#fef08a">✦</text>
+                    <text x="194" y="64" font-size="14" fill="#fef08a">✦</text>
+
+                    <!-- 리본 & 프릴 장식 (하트 아래) -->
+                    <path d="M120,132 C95,122 82,144 96,154 C108,162 118,144 120,138 C122,144 132,162 144,154 C158,144 145,122 120,132 Z" fill="#f472b6" stroke="#fff" stroke-width="1.5"/>
+                    <path d="M112,142 L94,186 L108,176 L116,144 Z" fill="#ec4899" opacity="0.9"/>
+                    <path d="M128,142 L146,186 L132,176 L124,144 Z" fill="#ec4899" opacity="0.9"/>
+
+                    <!-- 헤드 외곽 황금 초승달 프레임 -->
+                    <path d="M120,30 C82,30 62,60 66,94 C70,122 94,140 120,140 C146,140 170,122 174,94 C178,60 158,30 120,30 Z" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
+                    <circle cx="120" cy="88" r="46" fill="none" stroke="#fbcfe8" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+                    <!-- 중앙 커다란 하트 보석 코어 (맥동 효과) -->
+                    <g class="wand-core-pulse">
+                        <path d="M120 124 C120 124 86 102 86 78 C86 65 96 56 107 56 C113 56 118 60 120 65 C122 60 127 56 133 56 C144 56 154 65 154 78 C154 102 120 124 120 124 Z" fill="url(#heartGemGrad)" stroke="url(#goldGrad)" stroke-width="3"/>
+                        <!-- 보석 내부 커팅 광채 -->
+                        <path d="M120 66 L104 79 L120 114 L136 79 Z" fill="rgba(255,255,255,0.38)"/>
+                        <circle cx="104" cy="73" r="4.5" fill="#ffffff" opacity="0.92"/>
+                        <circle cx="111" cy="67" r="2" fill="#ffffff" opacity="0.8"/>
+                    </g>
+
+                    <!-- 헤드 상단 작은 왕관 & 별 펜던트 -->
+                    <polygon points="104,33 110,18 120,28 130,18 136,33" fill="url(#goldGrad)" stroke="#fff" stroke-width="1"/>
+                    <circle cx="120" cy="14" r="3.5" fill="#fff"/>
+                </svg>
+            </div>
+
+            <!-- 하단: 4.5초 보석 프로그레스 바 -->
+            <div class="relative z-20 w-full px-1 mb-1">
+                <div class="flex justify-between text-xs text-pink-100 mb-1.5 px-1 drop-shadow">
+                    <span class="font-batang animate-pulse-glow">✨ 변신 중...</span>
+                    <span class="text-[11px] text-purple-200/80">터치하여 건너뛰기</span>
+                </div>
+                <div class="w-full h-3 bg-purple-950/85 rounded-full overflow-hidden border border-pink-200/60 shadow-inner p-[1px]">
+                    <div id="magic-progress-bar" class="h-full w-0 progress-shimmer rounded-full"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3단계: 최종 파티 인비테이션 (정교한 카드 배경 재현)
+             ========================================================= -->
+        <section id="stage-invitation" class="hidden relative w-full flex-1 flex flex-col items-center justify-between py-6 px-4 text-center overflow-hidden"
+                 style="background: linear-gradient(180deg, #2b1d52 0%, #4e3b82 42%, #8e77b8 72%, #e9d5ff 100%);">
+
+            <!-- 배경 SVG: 레이스 커튼, 진주 체인, 초승달, 하트 보석, 파스텔 구름 -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 430 540" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                    <linearGradient id="curtainL" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f3e8ff" stop-opacity="0.92"/>
+                        <stop offset="100%" stop-color="#c084fc" stop-opacity="0.45"/>
+                    </linearGradient>
+                    <linearGradient id="curtainR" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#f3e8ff" stop-opacity="0.92"/>
+                        <stop offset="100%" stop-color="#c084fc" stop-opacity="0.45"/>
+                    </linearGradient>
+                    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+                        <stop offset="60%" stop-color="#f5d0fe" stop-opacity="0.9"/>
+                        <stop offset="100%" stop-color="#e9d5ff" stop-opacity="0.95"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- 상단 레이스 커튼 -->
+                <path d="M0,0 L165,0 C130,65 80,105 0,145 Z" fill="url(#curtainL)"/>
+                <path d="M430,0 L265,0 C300,65 350,105 430,145 Z" fill="url(#curtainR)"/>
+                <path d="M0,145 C80,105 130,65 165,0" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+                <path d="M430,145 C350,105 300,65 265,0" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+
+                <!-- 진주 구슬 체인 -->
+                <path d="M70,40 Q150,115 215,65 Q280,115 360,40" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="3 5"/>
+                <path d="M26,120 L26,410" fill="none" stroke="#f5d0fe" stroke-width="1.2" stroke-dasharray="2 5"/>
+                <path d="M404,120 L404,410" fill="none" stroke="#f5d0fe" stroke-width="1.2" stroke-dasharray="2 5"/>
+
+                <!-- 황금 초승달 & 별 -->
+                <path d="M108,74 A26,26 0 1,0 116,122 A20,20 0 1,1 108,74 Z" fill="#fef08a" stroke="#fff" stroke-width="1"/>
+                <text x="140" y="92" font-size="14" fill="#fff">✦</text>
+                <text x="320" y="88" font-size="16" fill="#fef08a">✧</text>
+                <text x="64" y="170" font-size="14" fill="#fbcfe8">♡</text>
+                <text x="355" y="175" font-size="14" fill="#e9d5ff">✦</text>
+
+                <!-- 양옆 하트 보석 장식 -->
+                <text x="16" y="210" font-size="18">💖</text>
+                <text x="394" y="235" font-size="18">💜</text>
+                <text x="18" y="340" font-size="16">💎</text>
+                <text x="394" y="365" font-size="17">💛</text>
+
+                <!-- 하단 진주빛 파스텔 구름 -->
+                <path d="M-10,545 L-10,455 Q30,420 80,445 Q130,415 185,445 Q240,425 295,450 Q355,415 410,448 Q435,440 440,465 L440,545 Z" fill="url(#cloudGrad)"/>
+                <text x="48" y="492" font-size="18">💖</text>
+                <text x="362" y="496" font-size="18">💎</text>
+                <text x="198" y="510" font-size="14">✦</text>
+            </svg>
+
+            <!-- 중앙 초대장 콘텐츠 -->
+            <div class="relative z-10 w-full flex-1 flex flex-col items-center justify-between gap-4">
+                <!-- 리본 타이틀 -->
+                <div class="w-full flex flex-col items-center mt-1">
+                    <div class="ribbon-banner px-7 py-1.5 rounded-full">
+                        <h2 class="font-cinzel text-lg sm:text-xl font-bold text-purple-950 tracking-wider">Party Invitation</h2>
+                    </div>
+                </div>
+
+                <!-- 반투명 보석 테두리 프레임 안의 문구 -->
+                <div class="font-batang space-y-3 my-2 w-full bg-[#241242]/70 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/40 shadow-[0_8px_30px_rgba(0,0,0,0.28)]">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-yellow-200 font-sans-kr font-semibold">Date</p>
+                        <p class="text-base sm:text-lg font-bold text-white mt-0.5 tracking-wide">2027.01.02(Sat) PM 5:00</p>
+                    </div>
+                    
+                    <div class="w-1/2 mx-auto h-[1px] bg-gradient-to-r from-transparent via-pink-200/50 to-transparent"></div>
+
+                    <div>
+                        <p class="text-[11px] text-pink-200 font-sans-kr font-semibold">장소</p>
+                        <p class="text-sm sm:text-base font-bold text-purple-50 mt-0.5">공주에서 여왕이 된 유부의 스윗홈</p>
+                    </div>
+
+                    <div class="w-1/2 mx-auto h-[1px] bg-gradient-to-r from-transparent via-pink-200/50 to-transparent"></div>
+
+                    <div>
+                        <p class="text-[11px] text-pink-200 font-sans-kr font-semibold">효과</p>
+                        <p class="text-sm sm:text-base font-bold text-yellow-100 mt-0.5 leading-snug">
+                            맛있는 음식, 술, 밤샘수다 외의<br>거절은 없다
+                        </p>
+                    </div>
+
+                    <div class="pt-1">
+                        <p class="text-xs sm:text-sm text-pink-100 font-bold bg-pink-500/25 inline-block px-3.5 py-1 rounded-full border border-pink-200/45">
+                            *추신: 편안한 옷 들고오기
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 하단 인터랙티브 버튼 (RSVP + 다시 보기) -->
+                <div class="w-full space-y-2 mb-1">
+                    <div id="rsvp-status-box" class="hidden bg-[#2b144f]/85 border border-pink-200/50 rounded-xl p-2.5 text-xs text-pink-100 shadow-lg">
+                        <p id="rsvp-status-text"></p>
+                        <button onclick="resetRsvp()" class="underline text-yellow-200 mt-1 text-[11px]">다시 선택하기</button>
+                    </div>
+
+                    <div id="rsvp-buttons" class="flex flex-col gap-2 w-full">
+                        <button onclick="openAcceptModal()" class="btn-magic-accept w-full py-2.5 rounded-full text-sm font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>💖 참석할게요!</span>
+                        </button>
+                        <button onclick="openDeclineModal()" class="btn-magic-decline w-full py-2 rounded-full text-xs font-medium text-purple-100 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>😢 아쉽게도 불참</span>
+                        </button>
+                    </div>
+
+                    <button onclick="resetToIntro()" class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-purple-900 bg-white/75 hover:bg-white px-3.5 py-1 rounded-full shadow transition cursor-pointer">
+                        <span>마법 다시 보기 🔄</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 모달 1: 참석 이름 입력 -->
+    <div id="modal-accept" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+        <div class="bg-[#2a1245] border border-pink-300/50 rounded-3xl p-6 max-w-xs w-full text-center shadow-[0_0_40px_rgba(236,72,153,0.45)]">
+            <div class="text-3xl mb-2">💖✨</div>
+            <h3 class="font-batang text-lg font-bold text-white mb-1">역시 우리 공주님!</h3>
+            <p class="text-xs text-pink-200 mb-4">초대장 명부에 이름을 남겨주세요.</p>
+            <input type="text" id="guest-name-input" placeholder="이름 또는 애칭 입력"
+                   class="w-full px-4 py-2.5 rounded-xl bg-purple-950/80 border border-purple-300/40 text-white placeholder-purple-300/50 text-sm focus:outline-none focus:border-pink-400 mb-4 text-center">
+            <div class="flex gap-2">
+                <button onclick="closeModals()" class="flex-1 py-2.5 rounded-xl bg-purple-900/70 text-purple-200 text-xs font-medium">취소</button>
+                <button onclick="confirmAccept()" class="flex-1 py-2.5 rounded-xl btn-magic-accept text-white text-xs font-bold">참석 확정!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 2: 불참 재치 확인 -->
+    <div id="modal-decline" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+        <div class="bg-[#24103a] border border-purple-400/50 rounded-3xl p-6 max-w-xs w-full text-center shadow-[0_0_30px_rgba(168,85,247,0.35)]">
+            <div class="text-3xl mb-2">🥺</div>
+            <h3 class="font-batang text-lg font-bold text-white mb-2">진짜 안 올 거야...? 😢</h3>
+            <p class="text-xs text-purple-200 leading-relaxed mb-4">
+                맛있는 음식, 술, 밤샘수다 외의<br>거절은 없다고 했는데... 정말요?
+            </p>
+            <div class="flex flex-col gap-2">
+                <button onclick="switchToAccept()" class="w-full py-2.5 rounded-xl btn-magic-accept text-white text-xs font-bold">
+                    ✨ 에잇, 갈게! 참석으로 변경
+                </button>
+                <button onclick="confirmDecline()" class="w-full py-2 rounded-xl bg-purple-950/80 border border-purple-400/30 text-purple-300 text-xs">
+                    정말 눈물을 머금고 불참...
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* 전역 상태 */
+        let isTransforming = false;
+        let autoTimer = null;
+        let wandEmitterInterval = null;
+        let particles = [];
+        let ambientStars = [];
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /* 배경 별빛 & 파티클 엔진 */
+        function initAmbientStars() {
+            ambientStars = [];
+            for (let i = 0; i < 65; i++) {
+                ambientStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.8 + 0.5,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.02 + 0.008,
+                    dir: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+        }
+        initAmbientStars();
+
+        function spawnBurst(x, y, count = 80, isHeartBurst = false) {
+            const colors = ['#ffffff', '#fbcfe8', '#f472b6', '#d8b4fe', '#fef08a', '#bae6fd', '#6ee7b7', '#fda4af'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 9 + 2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - (isHeartBurst ? 2 : 0),
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    decay: Math.random() * 0.017 + 0.011,
+                    shape: isHeartBurst ? 'heart' : (Math.random() > 0.35 ? 'star' : 'circle'),
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.16
+                });
+            }
+        }
+
+        // 2단계 요술봉 끝에서 무지개빛 별가루와 하트를 계속 뿜어내는 에미터
+        function startWandEmitter() {
+            stopWandEmitter();
+            const colors = ['#fef08a', '#f9a8d4', '#c084fc', '#7dd3fc', '#6ee7b7', '#ffffff', '#fda4af'];
+            wandEmitterInterval = setInterval(() => {
+                const svgEl = document.getElementById('magical-wand-svg');
+                if (!svgEl) return;
+                const rect = svgEl.getBoundingClientRect();
+                const originX = rect.left + rect.width * 0.5;
+                const originY = rect.top + rect.height * 0.30;
+
+                for (let i = 0; i < 4; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 3.8 + 1.2;
+                    particles.push({
+                        x: originX + (Math.random() - 0.5) * 20,
+                        y: originY + (Math.random() - 0.5) * 20,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1.2,
+                        size: Math.random() * 7 + 4,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        alpha: 1,
+                        decay: Math.random() * 0.02 + 0.014,
+                        shape: Math.random() > 0.55 ? 'star' : (Math.random() > 0.5 ? 'heart' : 'circle'),
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.2
+                    });
+                }
+            }, 90);
+        }
+
+        function stopWandEmitter() {
+            if (wandEmitterInterval) {
+                clearInterval(wandEmitterInterval);
+                wandEmitterInterval = null;
+            }
+        }
+
+        function drawStar(cx, cy, spikes, outerR, innerR, color, alpha, rot) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            for (let i = 0; i < spikes * 2; i++) {
+                const r = i % 2 === 0 ? outerR : innerR;
+                const angle = (i * Math.PI) / spikes;
+                if (i === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+                else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawHeart(cx, cy, size, color, alpha, rot) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.scale(size / 20, size / 20);
+            ctx.beginPath();
+            ctx.moveTo(0, 6);
+            ctx.bezierCurveTo(-10, -4, -12, -14, 0, -6);
+            ctx.bezierCurveTo(12, -14, 10, -4, 0, 6);
+            ctx.fillStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let s of ambientStars) {
+                s.alpha += s.speed * s.dir;
+                if (s.alpha >= 1 || s.alpha <= 0.15) s.dir *= -1;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.globalAlpha = s.alpha * 0.72;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.06;
+                p.rotation += p.rotSpeed;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.shape === 'star') drawStar(p.x, p.y, 4, p.size, p.size * 0.35, p.color, p.alpha, p.rotation);
+                else if (p.shape === 'heart') drawHeart(p.x, p.y, p.size * 1.4, p.color, p.alpha, p.rotation);
+                else {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        window.onload = function() {
+            animateLoop();
+            loadSavedRsvp();
+        };
+
+        /* 화면 전환 로직 */
+        function triggerTransformation() {
+            if (isTransforming) return;
+            isTransforming = true;
+
+            const heartsContainer = document.getElementById('hearts-container');
+            const stageIntro = document.getElementById('stage-intro');
+            const flashOverlay = document.getElementById('flash-overlay');
+
+            heartsContainer.classList.add('hearts-converge');
+            stageIntro.classList.add('circle-active');
+
+            setTimeout(() => {
+                flashOverlay.classList.remove('flash-bang');
+                void flashOverlay.offsetWidth;
+                flashOverlay.classList.add('flash-bang');
+
+                spawnBurst(canvas.width / 2, canvas.height / 2, 115, false);
+                spawnBurst(canvas.width / 2, canvas.height / 2, 36, true);
+            }, 600);
+
+            setTimeout(() => {
+                stageIntro.classList.add('hidden');
+                const stageWand = document.getElementById('stage-wand');
+                stageWand.classList.remove('hidden', 'stage-dissolve-out');
+                stageWand.classList.add('stage-appear');
+
+                // 요술봉 별가루/하트 연속 방출 시작
+                startWandEmitter();
+
+                const bar = document.getElementById('magic-progress-bar');
+                bar.style.transition = 'none';
+                bar.style.width = '0%';
+                void bar.offsetWidth;
+                bar.style.transition = 'width 4.5s linear';
+                bar.style.width = '100%';
+
+                clearTimeout(autoTimer);
+                autoTimer = setTimeout(goToInvitationStage, 4500);
+            }, 1050);
+        }
+
+        function goToInvitationStage() {
+            clearTimeout(autoTimer);
+            stopWandEmitter();
+
+            const stageWand = document.getElementById('stage-wand');
+            const stageInvite = document.getElementById('stage-invitation');
+            if (stageWand.classList.contains('hidden')) return;
+
+            stageWand.classList.remove('stage-appear');
+            stageWand.classList.add('stage-dissolve-out');
+            spawnBurst(canvas.width / 2, canvas.height / 2, 65, false);
+
+            setTimeout(() => {
+                stageWand.classList.add('hidden');
+                stageInvite.classList.remove('hidden');
+                stageInvite.classList.add('stage-appear');
+            }, 650);
+        }
+
+        function resetToIntro() {
+            clearTimeout(autoTimer);
+            stopWandEmitter();
+            isTransforming = false;
+
+            document.getElementById('stage-wand').classList.add('hidden');
+            document.getElementById('stage-invitation').classList.add('hidden');
+
+            const stageIntro = document.getElementById('stage-intro');
+            const heartsContainer = document.getElementById('hearts-container');
+            heartsContainer.classList.remove('hearts-converge');
+            stageIntro.classList.remove('circle-active', 'hidden');
+            stageIntro.classList.add('stage-appear');
+        }
+
+        /* RSVP 모달 & 저장 */
+        function openAcceptModal() { document.getElementById('modal-accept').classList.remove('hidden'); }
+        function openDeclineModal() { document.getElementById('modal-decline').classList.remove('hidden'); }
+        function closeModals() {
+            document.getElementById('modal-accept').classList.add('hidden');
+            document.getElementById('modal-decline').classList.add('hidden');
+        }
+        function switchToAccept() { closeModals(); openAcceptModal(); }
+
+        function confirmAccept() {
+            const nameInput = document.getElementById('guest-name-input').value.trim();
+            const guestName = nameInput || '소중한 공주님';
+            localStorage.setItem('party_rsvp_status', 'accept');
+            localStorage.setItem('party_rsvp_name', guestName);
+
+            closeModals();
+            renderRsvpState('accept', guestName);
+            spawnBurst(canvas.width / 2, canvas.height * 0.65, 70, true);
+            spawnBurst(canvas.width / 2, canvas.height * 0.65, 50, false);
+        }
+
+        function confirmDecline() {
+            localStorage.setItem('party_rsvp_status', 'decline');
+            closeModals();
+            renderRsvpState('decline', '');
+        }
+
+        function resetRsvp() {
+            localStorage.removeItem('party_rsvp_status');
+            localStorage.removeItem('party_rsvp_name');
+            document.getElementById('rsvp-status-box').classList.add('hidden');
+            document.getElementById('rsvp-buttons').classList.remove('hidden');
+        }
+
+        function loadSavedRsvp() {
+            const status = localStorage.getItem('party_rsvp_status');
+            const name = localStorage.getItem('party_rsvp_name') || '';
+            if (status) renderRsvpState(status, name);
+        }
+
+        function renderRsvpState(status, name) {
+            const box = document.getElementById('rsvp-status-box');
+            const text = document.getElementById('rsvp-status-text');
+            const btns = document.getElementById('rsvp-buttons');
+
+            btns.classList.add('hidden');
+            box.classList.remove('hidden');
+
+            if (status === 'accept') {
+                text.innerHTML = `✨ <strong class="text-yellow-200">${name}</strong>님, 참석 확정!<br>편안한 옷 챙겨서 1월 2일에 만나요 💖`;
+            } else {
+                text.innerHTML = `😢 아쉽지만 불참으로 기록되었습니다.<br>마음이 바뀌면 언제든 다시 눌러주세요!`;
+            }
+        }
+    </script>
+</body>
+</html>
